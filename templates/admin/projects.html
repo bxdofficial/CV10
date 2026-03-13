@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Projects</h1><div class="breadcrumb">Manage your portfolio projects</div></div>
+    <a href="{{ url_for('admin_project_add') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Project</a>
+</div>
+
+<div class="card">
+    {% if projects %}
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Title</th><th>Category</th><th>Tags</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for p in projects %}
+            <tr>
+                <td><strong>{{ p.title }}</strong><br><small style="color:var(--text-dim)">{{ p.description[:60] }}{% if p.description|length > 60 %}...{% endif %}</small></td>
+                <td>{{ p.category }}</td>
+                <td>{% for tag in p.tags|fromjson %}<span style="background:rgba(99,102,241,0.15);color:#6366f1;padding:2px 8px;border-radius:4px;font-size:0.7rem;margin-right:4px;">{{ tag }}</span>{% endfor %}</td>
+                <td><span class="status-badge {% if p.is_visible %}status-visible{% else %}status-hidden{% endif %}">{% if p.is_visible %}Visible{% else %}Hidden{% endif %}</span></td>
+                <td>
+                    <div class="btn-group">
+                        <a href="{{ url_for('admin_project_edit', id=p.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i></a>
+                        <form method="POST" action="{{ url_for('admin_project_delete', id=p.id) }}" style="display:inline" onsubmit="return confirm('Delete this project?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-folder-open"></i><p>No projects yet</p><a href="{{ url_for('admin_project_add') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Your First Project</a></div>
+    {% endif %}
+</div>
+{% endblock %}

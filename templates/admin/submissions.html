@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}Contact Submissions{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Contact Submissions</h1><div class="breadcrumb">View all quote requests and messages</div></div></div>
+
+<div class="card">
+    {% if submissions %}
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Service</th><th>Budget</th><th>Timeline</th><th>Message</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for s in submissions %}
+            <tr>
+                <td><strong>{{ s.name }}</strong></td>
+                <td><a href="mailto:{{ s.email }}">{{ s.email }}</a></td>
+                <td>{{ s.service or '-' }}</td>
+                <td>{{ s.budget or '-' }}</td>
+                <td>{{ s.timeline or '-' }}</td>
+                <td title="{{ s.message }}">{{ s.message[:50] }}{% if s.message|length > 50 %}...{% endif %}</td>
+                <td style="white-space:nowrap">{{ s.created_at|timeago }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin_submission_delete', id=s.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-inbox"></i><p>No submissions yet</p></div>
+    {% endif %}
+</div>
+{% endblock %}
