@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}Certificates{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Certificates</h1><div class="breadcrumb">Manage your certifications</div></div>
+    <a href="{{ url_for('admin_certificate_add') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Certificate</a>
+</div>
+<div class="card">
+    {% if certificates %}
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Title</th><th>Provider</th><th>Year</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for c in certificates %}
+            <tr>
+                <td><strong>{{ c.title }}</strong></td>
+                <td>{{ c.provider }}</td>
+                <td>{{ c.year or '-' }}</td>
+                <td><span class="status-badge {% if c.is_visible %}status-visible{% else %}status-hidden{% endif %}">{% if c.is_visible %}Visible{% else %}Hidden{% endif %}</span></td>
+                <td>
+                    <div class="btn-group">
+                        <a href="{{ url_for('admin_certificate_edit', id=c.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i></a>
+                        <form method="POST" action="{{ url_for('admin_certificate_delete', id=c.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-award"></i><p>No certificates yet</p><a href="{{ url_for('admin_certificate_add') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Certificate</a></div>
+    {% endif %}
+</div>
+{% endblock %}

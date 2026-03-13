@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit' if project else 'Add' }} Project{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>{{ 'Edit' if project else 'Add New' }} Project</h1><div class="breadcrumb"><a href="{{ url_for('admin_projects') }}">Projects</a> / {{ 'Edit' if project else 'Add' }}</div></div>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="card">
+        <div class="form-group"><label>Project Title *</label><input type="text" name="title" class="form-control" value="{{ project.title if project else '' }}" required></div>
+        <div class="form-group"><label>Short Description *</label><textarea name="description" class="form-control" rows="2" required>{{ project.description if project else '' }}</textarea></div>
+        <div class="form-group"><label>Detailed Description</label><textarea name="long_description" class="form-control" rows="4">{{ project.long_description if project else '' }}</textarea></div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Category</label>
+                <select name="category" class="form-control">
+                    <option value="frontend" {% if project and project.category == 'frontend' %}selected{% endif %}>Frontend</option>
+                    <option value="fullstack" {% if project and project.category == 'fullstack' %}selected{% endif %}>Full Stack</option>
+                    <option value="ui" {% if project and project.category == 'ui' %}selected{% endif %}>UI/UX</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Sort Order</label><input type="number" name="sort_order" class="form-control" value="{{ project.sort_order if project else 0 }}"></div>
+        </div>
+
+        <div class="form-group"><label>Tags (comma separated)</label><input type="text" name="tags" class="form-control" value="{{ project.tags|fromjson|join(', ') if project else '' }}" placeholder="React, TypeScript, Tailwind"></div>
+        <div class="form-group"><label>Features (one per line)</label><textarea name="features" class="form-control" rows="4" placeholder="Real-time data visualization&#10;Dark/Light mode toggle&#10;Responsive design">{% if project %}{% for f in project.features|fromjson %}{{ f }}{% if not loop.last %}
+{% endif %}{% endfor %}{% endif %}</textarea></div>
+
+        <div class="form-group"><label>Project Image</label><input type="file" name="image" class="form-control" accept="image/*">{% if project and project.image_url %}<div class="form-hint">Current: {{ project.image_url }}</div>{% endif %}</div>
+        <div class="form-group"><label>Or Image URL</label><input type="text" name="image_url" class="form-control" value="" placeholder="https://..."></div>
+        
+        <div class="form-row">
+            <div class="form-group"><label>Live Demo URL</label><input type="url" name="live_url" class="form-control" value="{{ project.live_url if project else '' }}" placeholder="https://..."></div>
+            <div class="form-group"><label>GitHub URL</label><input type="url" name="github_url" class="form-control" value="{{ project.github_url if project else '' }}" placeholder="https://github.com/..."></div>
+        </div>
+
+        <div class="form-check">
+            <input type="checkbox" name="is_visible" id="is_visible" value="1" {% if not project or project.is_visible %}checked{% endif %}>
+            <label for="is_visible">Visible on site</label>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ 'Update' if project else 'Create' }} Project</button>
+        <a href="{{ url_for('admin_projects') }}" class="btn btn-outline">Cancel</a>
+    </div>
+</form>
+{% endblock %}

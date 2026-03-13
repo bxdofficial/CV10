@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Newsletter Subscribers{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Newsletter Subscribers</h1><div class="breadcrumb">View all email subscribers</div></div></div>
+
+<div class="card">
+    {% if subscribers %}
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Email</th><th>Status</th><th>Subscribed</th></tr></thead>
+            <tbody>
+            {% for s in subscribers %}
+            <tr>
+                <td>{{ s.email }}</td>
+                <td><span class="status-badge {% if s.is_active %}status-visible{% else %}status-hidden{% endif %}">{% if s.is_active %}Active{% else %}Unsubscribed{% endif %}</span></td>
+                <td>{{ s.subscribed_at|timeago }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-envelope"></i><p>No subscribers yet</p></div>
+    {% endif %}
+</div>
+{% endblock %}
